@@ -144,3 +144,593 @@
       position: relative;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+    }
+
+    .upload-slot:hover { border-color: var(--gold); background: #fffdf5; }
+    .upload-slot.has-image { border-style: solid; border-color: var(--success); background: #ecfdf5; }
+
+    .upload-slot input[type="file"] { display: none; }
+    .upload-slot .slot-label { font-size: 0.76rem; font-weight: 600; color: var(--navy); margin-top: 4px; }
+    .upload-slot .slot-sub { font-size: 0.68rem; color: var(--muted); }
+    .upload-slot .thumb {
+      width: 40px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    label { font-size: 0.82rem; font-weight: 600; color: var(--navy); display: flex; justify-content: space-between; }
+    label span.val { color: var(--muted); font-weight: 500; }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 2px;
+      background: #fff;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, background 0.2s;
+      font-family: inherit;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: var(--gold-light); border: 1px solid rgba(212,175,55,0.4); }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover:not(:disabled) { background: #c49f2e; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 8px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Preview Panel */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: calc(100vh - 112px);
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dimensions-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      background: repeating-conic-gradient(#e9edf3 0% 25%, #f6f8fb 0% 50%) 50% / 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      min-height: 460px;
+    }
+
+    #preview-canvas {
+      max-width: 100%;
+      max-height: 70vh;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      background: #ffffff;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 18px;
+      text-align: center;
+    }
+    .status-msg.ok { color: #047857; font-weight: 600; }
+    .status-msg.err { color: var(--danger); font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .controls-panel { max-height: none; }
+      .preview-panel { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">ROYAL WEB TOOLS</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="book-cover.html" class="active">Book Cover Maker</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Controls -->
+    <aside class="panel controls-panel">
+
+      <!-- 1. Upload Images -->
+      <div>
+        <div class="section-title">1. Upload Cover Images</div>
+        <div class="upload-grid">
+          <label class="upload-slot" id="slot-back">
+            <input type="file" id="input-back" accept="image/*" />
+            <img class="thumb" id="thumb-back" alt="Back" />
+            <span class="slot-label">Back Cover</span>
+            <span class="slot-sub">Left</span>
+          </label>
+          <label class="upload-slot" id="slot-spine">
+            <input type="file" id="input-spine" accept="image/*" />
+            <img class="thumb" id="thumb-spine" alt="Spine" />
+            <span class="slot-label">Spine</span>
+            <span class="slot-sub">Center</span>
+          </label>
+          <label class="upload-slot" id="slot-front">
+            <input type="file" id="input-front" accept="image/*" />
+            <img class="thumb" id="thumb-front" alt="Front" />
+            <span class="slot-label">Front Cover</span>
+            <span class="slot-sub">Right</span>
+          </label>
+        </div>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn btn-outline btn-sm" id="btn-swap">⇄ Swap Back / Front</button>
+          <button class="btn btn-outline btn-sm" id="btn-rotate-spine">↻ Rotate Spine 90°</button>
+        </div>
+      </div>
+
+      <!-- 2. Dimensions -->
+      <div>
+        <div class="section-title">2. Book Size & Spine</div>
+        <div class="field-group">
+          <label for="preset-size">Trim Size Preset</label>
+          <select id="preset-size">
+            <option value="5.5x8.5" selected>Standard Paperback (5.5" × 8.5")</option>
+            <option value="6x9">Trade Paperback (6" × 9")</option>
+            <option value="5.83x8.27">A5 (5.83" × 8.27")</option>
+            <option value="8.27x11.69">A4 (8.27" × 11.69")</option>
+            <option value="custom">Custom Size (Inches)</option>
+          </select>
+        </div>
+
+        <div class="field-row" id="custom-dims" style="display:none; margin-bottom:12px;">
+          <div class="field-group">
+            <label for="cover-width">Width (in)</label>
+            <input type="number" id="cover-width" value="5.5" step="0.1" min="2" max="20" />
+          </div>
+          <div class="field-group">
+            <label for="cover-height">Height (in)</label>
+            <input type="number" id="cover-height" value="8.5" step="0.1" min="2" max="20" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="page-count">Page Count (auto-calculates spine)</label>
+          <input type="number" id="page-count" placeholder="e.g. 240" min="10" max="1500" />
+        </div>
+
+        <div class="field-group">
+          <label for="spine-width">Spine Width <span class="val" id="spine-val">0.60 in</span></label>
+          <input type="range" id="spine-width" min="0.15" max="2.5" step="0.01" value="0.60" />
+        </div>
+      </div>
+
+      <!-- 3. Fit & Styling -->
+      <div>
+        <div class="section-title">3. Fit & Appearance</div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="fit-mode">Image Fit</label>
+            <select id="fit-mode">
+              <option value="cover" selected>Fill / Auto-Crop</option>
+              <option value="contain">Fit Inside</option>
+              <option value="stretch">Stretch to Fit</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="bg-color">Fallback Color</label>
+            <input type="color" id="bg-color" value="#ffffff" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="show-guides" checked />
+          Show Fold / Crease Guides (hidden in downloads)
+        </label>
+      </div>
+
+      <!-- 4. Export & Cloud Save -->
+      <div>
+        <div class="section-title">4. Export & Save</div>
+        <div class="field-group">
+          <label for="book-title">Project / Book Title</label>
+          <input type="text" id="book-title" placeholder="e.g. My Novel Cover" />
+        </div>
+        <div class="btn-stack">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-dl-png">⬇ Download PNG</button>
+            <button class="btn btn-primary" id="btn-dl-pdf">⬇ Download PDF</button>
+          </div>
+          <button class="btn btn-gold" id="btn-cloud-save">☁ Save to Firebase Cloud</button>
+        </div>
+        <div class="status-msg" id="status-msg"></div>
+      </div>
+
+    </aside>
+
+    <!-- Right Live Preview -->
+    <section class="panel preview-panel">
+      <div class="preview-toolbar">
+        <strong>Live Full-Wrap Preview</strong>
+        <span class="dimensions-badge" id="dim-badge">Total: 11.60" × 8.50" @ 300 DPI</span>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="preview-canvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const DPI = 300;
+    const state = {
+      back: null,
+      spine: null,
+      front: null,
+      coverW: 5.5,
+      coverH: 8.5,
+      spineW: 0.60,
+      spineRot: 0,
+      fit: 'cover',
+      bgColor: '#ffffff',
+      showGuides: true
+    };
+
+    const canvas = document.getElementById('preview-canvas');
+    const ctx = canvas.getContext('2d');
+    const statusMsg = document.getElementById('status-msg');
+
+    function setStatus(text, type = '') {
+      statusMsg.textContent = text;
+      statusMsg.className = 'status-msg ' + type;
+    }
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve({ img, src: reader.result });
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawImageFitted(targetCtx, img, x, y, w, h, fit, rotationDeg = 0) {
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.rect(x, y, w, h);
+      targetCtx.clip();
+
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      targetCtx.translate(cx, cy);
+      targetCtx.rotate((rotationDeg * Math.PI) / 180);
+
+      const drawBoxW = rotationDeg % 180 === 0 ? w : h;
+      const drawBoxH = rotationDeg % 180 === 0 ? h : w;
+
+      if (fit === 'stretch') {
+        targetCtx.drawImage(img, -drawBoxW / 2, -drawBoxH / 2, drawBoxW, drawBoxH);
+      } else {
+        const imgRatio = img.width / img.height;
+        const boxRatio = drawBoxW / drawBoxH;
+        let dw, dh;
+        if ((fit === 'cover' && imgRatio > boxRatio) || (fit === 'contain' && imgRatio < boxRatio)) {
+          dh = drawBoxH;
+          dw = dh * imgRatio;
+        } else {
+          dw = drawBoxW;
+          dh = dw / imgRatio;
+        }
+        targetCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      }
+      targetCtx.restore();
+    }
+
+    function renderToCanvas(targetCanvas, includeGuides) {
+      const totalW = state.coverW * 2 + state.spineW;
+      const totalH = state.coverH;
+      targetCanvas.width = Math.round(totalW * DPI);
+      targetCanvas.height = Math.round(totalH * DPI);
+
+      const tctx = targetCanvas.getContext('2d');
+      tctx.fillStyle = state.bgColor;
+      tctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+      const backPx = Math.round(state.coverW * DPI);
+      const spinePx = Math.round(state.spineW * DPI);
+      const frontPx = targetCanvas.width - backPx - spinePx;
+      const hPx = targetCanvas.height;
+
+      // Placeholder labels if image missing
+      function drawPlaceholder(label, x, w) {
+        tctx.save();
+        tctx.fillStyle = '#f1f5f9';
+        tctx.fillRect(x, 0, w, hPx);
+        tctx.fillStyle = '#94a3b8';
+        tctx.font = `600 ${Math.round(Math.min(w, hPx) * 0.08)}px Inter, sans-serif`;
+        tctx.textAlign = 'center';
+        tctx.textBaseline = 'middle';
+        tctx.fillText(label, x + w / 2, hPx / 2);
+        tctx.restore();
+      }
+
+      if (state.back) drawImageFitted(tctx, state.back, 0, 0, backPx, hPx, state.fit);
+      else drawPlaceholder('BACK COVER', 0, backPx);
+
+      if (state.spine) drawImageFitted(tctx, state.spine, backPx, 0, spinePx, hPx, state.fit, state.spineRot);
+      else drawPlaceholder('SPINE', backPx, spinePx);
+
+      if (state.front) drawImageFitted(tctx, state.front, backPx + spinePx, 0, frontPx, hPx, state.fit);
+      else drawPlaceholder('FRONT COVER', backPx + spinePx, frontPx);
+
+      // Fold/crease guides (preview only)
+      if (includeGuides) {
+        tctx.save();
+        tctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+        tctx.lineWidth = Math.max(2, Math.round(DPI * 0.015));
+        tctx.setLineDash([Math.round(DPI * 0.12), Math.round(DPI * 0.08)]);
+        tctx.beginPath();
+        tctx.moveTo(backPx, 0);
+        tctx.lineTo(backPx, hPx);
+        tctx.moveTo(backPx + spinePx, 0);
+        tctx.lineTo(backPx + spinePx, hPx);
+        tctx.stroke();
+        tctx.restore();
+      }
+    }
+
+    function updatePreview() {
+      const totalW = (state.coverW * 2 + state.spineW).toFixed(2);
+      document.getElementById('dim-badge').textContent =
+        `Total: ${totalW}" × ${state.coverH.toFixed(2)}" @ ${DPI} DPI`;
+      document.getElementById('spine-val').textContent = `${state.spineW.toFixed(2)} in`;
+      renderToCanvas(canvas, state.showGuides);
+    }
+
+    function bindUpload(side) {
+      const input = document.getElementById(`input-${side}`);
+      const slot = document.getElementById(`slot-${side}`);
+      const thumb = document.getElementById(`thumb-${side}`);
+      input.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const { img, src } = await loadImage(file);
+        state[side] = img;
+        thumb.src = src;
+        thumb.style.display = 'block';
+        slot.classList.add('has-image');
+        updatePreview();
+      });
+    }
+
+    ['back', 'spine', 'front'].forEach(bindUpload);
+
+    document.getElementById('btn-swap').addEventListener('click', () => {
+      const tmpImg = state.back;
+      state.back = state.front;
+      state.front = tmpImg;
+
+      const tb = document.getElementById('thumb-back');
+      const tf = document.getElementById('thumb-front');
+      const sb = document.getElementById('slot-back');
+      const sf = document.getElementById('slot-front');
+
+      const tmpSrc = tb.src, tmpShow = tb.style.display, tmpHas = sb.classList.contains('has-image');
+      tb.src = tf.src; tb.style.display = tf.style.display;
+      sb.classList.toggle('has-image', sf.classList.contains('has-image'));
+      tf.src = tmpSrc; tf.style.display = tmpShow;
+      sf.classList.toggle('has-image', tmpHas);
+      updatePreview();
+    });
+
+    document.getElementById('btn-rotate-spine').addEventListener('click', () => {
+      state.spineRot = (state.spineRot + 90) % 360;
+      updatePreview();
+    });
+
+    document.getElementById('preset-size').addEventListener('change', (e) => {
+      const v = e.target.value;
+      const customBox = document.getElementById('custom-dims');
+      if (v === 'custom') {
+        customBox.style.display = 'grid';
+        state.coverW = parseFloat(document.getElementById('cover-width').value) || 5.5;
+        state.coverH = parseFloat(document.getElementById('cover-height').value) || 8.5;
+      } else {
+        customBox.style.display = 'none';
+        const [w, h] = v.split('x').map(Number);
+        state.coverW = w;
+        state.coverH = h;
+      }
+      updatePreview();
+    });
+
+    document.getElementById('cover-width').addEventListener('input', (e) => {
+      state.coverW = Math.max(2, parseFloat(e.target.value) || 5.5);
+      updatePreview();
+    });
+    document.getElementById('cover-height').addEventListener('input', (e) => {
+      state.coverH = Math.max(2, parseFloat(e.target.value) || 8.5);
+      updatePreview();
+    });
+
+    document.getElementById('page-count').addEventListener('input', (e) => {
+      const pages = parseInt(e.target.value, 10);
+      if (!isNaN(pages) && pages > 0) {
+        const calcSpine = Math.min(2.5, Math.max(0.15, pages * 0.00225));
+        state.spineW = parseFloat(calcSpine.toFixed(2));
+        document.getElementById('spine-width').value = state.spineW;
+        updatePreview();
+      }
+    });
+
+    document.getElementById('spine-width').addEventListener('input', (e) => {
+      state.spineW = parseFloat(e.target.value);
+      updatePreview();
+    });
+
+    document.getElementById('fit-mode').addEventListener('change', (e) => {
+      state.fit = e.target.value;
+      updatePreview();
+    });
+
+    document.getElementById('bg-color').addEventListener('input', (e) => {
+      state.bgColor = e.target.value;
+      updatePreview();
+    });
+
+    document.getElementById('show-guides').addEventListener('change', (e) => {
+      state.showGuides = e.target.checked;
+      updatePreview();
+    });
+
+    function getCleanCanvas() {
+      const clean = document.createElement('canvas');
+      renderToCanvas(clean, false);
+      return clean;
+    }
+
+    function getFilename() {
+      const raw = document.getElementById('book-title').value.trim() || 'royal-book-cover';
+      return raw.toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+    }
+
+    document.getElementById('btn-dl-png').addEventListener('click', () => {
+      const clean = getCleanCanvas();
+      const link = document.createElement('a');
+      link.download = `${getFilename()}.png`;
+      link.href = clean.toDataURL('image/png');
+      link.click();
+      setStatus('PNG downloaded!', 'ok');
+    });
+
+    document.getElementById('btn-dl-pdf').addEventListener('click', () => {
+      const clean = getCleanCanvas();
+      const totalW = state.coverW * 2 + state.spineW;
+      const totalH = state.coverH;
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: totalW >= totalH ? 'landscape' : 'portrait',
+        unit: 'in',
+        format: [totalW, totalH]
+      });
+      pdf.addImage(clean.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, totalW, totalH);
+      pdf.save(`${getFilename()}.pdf`);
+      setStatus('Print-ready PDF downloaded!', 'ok');
+    });
+
+    document.getElementById('btn-cloud-save').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-cloud-save');
+      btn.disabled = true;
+      setStatus('Saving to Firebase Cloud...');
+      try {
+        const { db, storage } = await import('./js/firebase-config.js');
+        const { ref, uploadBytes, getDownloadURL } = await import(
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js'
+        );
+        const { collection, addDoc, serverTimestamp } = await import(
+          'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
+        );
+
+        const clean = getCleanCanvas();
+        const blob = await new Promise((res) => clean.toBlob(res, 'image/png'));
+        const fileName = `${Date.now()}-${getFilename()}.png`;
+        const storageRef = ref(storage, `book-covers/${fileName}`);
+
+        await uploadBytes(storageRef, blob);
+        const downloadURL = await getDownloadURL(storageRef);
+
+        await addDoc(collection(db, 'book_covers'), {
+          title: document.getElementById('book-title').value.trim() || 'Untitled Cover',
+          coverWidthIn: state.coverW,
+          coverHeightIn: state.coverH,
+          spineWidthIn: state.spineW,
+          imageUrl: downloadURL,
+          storagePath: `book-covers/${fileName}`,
+          createdAt: serverTimestamp()
+        });
+
+        setStatus('Saved to Firebase Cloud!', 'ok');
+      } catch (err) {
+        console.error(err);
+        setStatus(`Save failed: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Initial blank preview
+    updatePreview();
+  </script>
+</body>
+</html>

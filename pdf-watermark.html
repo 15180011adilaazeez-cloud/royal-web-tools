@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Watermark Tool — Royal Web Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Client-side PDF libraries (no uploads to any server) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --gold: #d4af37;
+      --gold-light: #f3e09c;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, var(--navy) 0%, #162238 100%);
+      color: #fff;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-links a.active {
+      background: rgba(212,175,55,0.16);
+      color: var(--gold-light);
+      border: 1px solid rgba(212,175,55,0.4);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: calc(100vh - 112px);
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+      display: block;
+    }
+
+    .upload-box:hover { border-color: var(--gold); background: #fffdf5; }
+    .upload-box.has-file { border-style: solid; border-color: var(--success); background: #ecfdf5; }
+    .upload-box input[type="file"] { display: none; }
+    .upload-title { font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+    .upload-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 11px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    label { font-size: 0.82rem; font-weight: 600; color: var(--navy); display: flex; justify-content: space-between; }
+    label span.val { color: var(--muted); font-weight: 500; }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 2px;
+      background: #fff;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      font-family: inherit;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: var(--gold-light); border: 1px solid rgba(212,175,55,0.4); }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+
+    .local-note {
+      font-size: 0.78rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .custom-pos-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 11px;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      text-align: center;
+      min-height: 18px;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+    .status-msg.ok { color: #047857; font-weight: 600; }
+    .status-msg.err { color: var(--danger); font-weight: 600; }
+
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: calc(100vh - 112px);
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      background: repeating-conic-gradient(#e9edf3 0% 25%, #f6f8fb 0% 50%) 50% / 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      min-height: 500px;
+    }
+
+    #preview-canvas {
+      max-width: 100%;
+      max-height: 74vh;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      background: #ffffff;
+      cursor: move;
+      touch-action: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .controls-panel { max-height: none; }
+      .preview-panel { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">ROYAL WEB TOOLS</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="book-cover.html">Book Cover Maker</a></li>
+      <li><a href="pdf-watermark.html" class="active">PDF Watermark</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Controls -->
+    <aside class="panel controls-panel">
+
+      <!-- 1. Upload PDF -->
+      <div>
+        <div class="section-title">1. Upload PDF</div>
+        <label class="upload-box" id="pdf-dropzone">
+          <input type="file" id="input-pdf" accept="application/pdf" />
+          <div class="upload-title" id="pdf-label">Click to select a PDF file</div>
+          <div class="upload-sub" id="pdf-sub">Processed locally in your browser</div>
+        </label>
+      </div>
+
+      <!-- 2. Watermark Type -->
+      <div>
+        <div class="section-title">2. Watermark Content</div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tab-text">Text Watermark</button>
+          <button type="button" class="tab-btn" id="tab-image">Image / Logo</button>
+        </div>
+
+        <div id="panel-text">
+          <div class="field-group">
+            <label for="wm-text">Watermark Text</label>
+            <input type="text" id="wm-text" value="ROYAL STUDY CENTRE" placeholder="e.g. CONFIDENTIAL" />
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="wm-font-size">Font Size <span class="val" id="val-size">48px</span></label>
+              <input type="range" id="wm-font-size" min="14" max="120" value="48" />
+            </div>
+            <div class="field-group">
+              <label for="wm-color">Text Color</label>
+              <input type="color" id="wm-color" value="#0f172a" />
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-image" style="display: none;">
+          <label class="upload-box" id="img-dropzone" style="padding: 12px;">
+            <input type="file" id="input-img" accept="image/png, image/jpeg" />
+            <div class="upload-title" id="img-label">Upload PNG / JPG Logo</div>
+            <div class="upload-sub">Transparent PNG works best</div>
+          </label>
+          <div class="field-group" style="margin-top: 10px;">
+            <label for="wm-img-scale">Image Size / Scale <span class="val" id="val-img-scale">35%</span></label>
+            <input type="range" id="wm-img-scale" min="5" max="100" value="35" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Position & Style -->
+      <div>
+        <div class="section-title">3. Position, Opacity & Angle</div>
+        <div class="field-group">
+          <label for="wm-layout">Position Preset</label>
+          <select id="wm-layout">
+            <option value="diagonal" selected>Diagonal Center</option>
+            <option value="center">Straight Center</option>
+            <option value="custom">Custom X / Y (or Drag on Preview)</option>
+            <option value="tile">Tile / Repeat Grid</option>
+            <option value="top-left">Top Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="bottom-right">Bottom Right</option>
+          </select>
+        </div>
+
+        <div class="custom-pos-box" id="custom-pos-box">
+          <div class="field-group">
+            <label for="wm-pos-x">Horizontal (X) <span class="val" id="val-pos-x">50%</span></label>
+            <input type="range" id="wm-pos-x" min="5" max="95" value="50" />
+          </div>
+          <div class="field-group" style="margin-bottom: 0;">
+            <label for="wm-pos-y">Vertical (Y) <span class="val" id="val-pos-y">50%</span></label>
+            <input type="range" id="wm-pos-y" min="5" max="95" value="50" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="wm-opacity">Opacity <span class="val" id="val-opacity">22%</span></label>
+          <input type="range" id="wm-opacity" min="5" max="100" value="22" />
+        </div>
+
+        <div class="field-group">
+          <label for="wm-angle">Rotation Angle <span class="val" id="val-angle">45°</span></label>
+          <input type="range" id="wm-angle" min="-90" max="90" value="45" />
+        </div>
+      </div>
+
+      <!-- 4. Pages & Export -->
+      <div>
+        <div class="section-title">4. Pages & Download</div>
+        <div class="field-group">
+          <label for="wm-pages">Apply To Pages</label>
+          <select id="wm-pages">
+            <option value="all" selected>All Pages</option>
+            <option value="first">First Page Only</option>
+            <option value="custom">Custom Range</option>
+          </select>
+        </div>
+        <div class="field-group" id="custom-range-box" style="display: none;">
+          <label for="wm-range">Page Numbers (e.g. 1-3, 5)</label>
+          <input type="text" id="wm-range" placeholder="e.g. 1-3, 5" />
+        </div>
+
+        <button class="btn btn-primary" id="btn-export" disabled>⬇ Apply Watermark & Download PDF</button>
+        <div class="local-note">Processed locally in your browser—no files uploaded to Firebase.</div>
+        <div class="status-msg" id="status-msg"></div>
+      </div>
+
+    </aside>
+
+    <!-- Right Preview -->
+    <section class="panel preview-panel">
+      <div class="preview-toolbar">
+        <strong>Live Page 1 Preview (Drag to move watermark)</strong>
+        <span class="info-badge" id="info-badge">No PDF loaded</span>
+      </div>
+      <div class="canvas-stage" id="canvas-stage">
+        <div class="empty-state" id="empty-state">Upload a PDF on the left to preview your watermark.</div>
+        <canvas id="preview-canvas" style="display: none;"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const state = {
+      pdfBytes: null,
+      pdfName: 'watermarked.pdf',
+      pageCount: 0,
+      baseCanvas: document.createElement('canvas'),
+      mode: 'text',
+      wmImg: null,
+      wmImgBytes: null,
+      wmImgType: null,
+      dragging: false
+    };
+
+    const previewCanvas = document.getElementById('preview-canvas');
+    const pctx = previewCanvas.getContext('2d');
+    const statusMsg = document.getElementById('status-msg');
+
+    function setStatus(msg, type = '') {
+      statusMsg.textContent = msg;
+      statusMsg.className = 'status-msg ' + type;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function getParams() {
+      return {
+        text: document.getElementById('wm-text').value || '',
+        fontSize: parseInt(document.getElementById('wm-font-size').value, 10),
+        color: document.getElementById('wm-color').value,
+        imgScale: parseInt(document.getElementById('wm-img-scale').value, 10) / 100,
+        layout: document.getElementById('wm-layout').value,
+        posX: parseInt(document.getElementById('wm-pos-x').value, 10) / 100,
+        posY: parseInt(document.getElementById('wm-pos-y').value, 10) / 100,
+        opacity: parseInt(document.getElementById('wm-opacity').value, 10) / 100,
+        angle: parseInt(document.getElementById('wm-angle').value, 10)
+      };
+    }
+
+    function setPosSliders(xPct, yPct) {
+      const cx = Math.min(95, Math.max(5, Math.round(xPct)));
+      const cy = Math.min(95, Math.max(5, Math.round(yPct)));
+      document.getElementById('wm-pos-x').value = cx;
+      document.getElementById('wm-pos-y').value = cy;
+      document.getElementById('val-pos-x').textContent = `${cx}%`;
+      document.getElementById('val-pos-y').textContent = `${cy}%`;
+    }
+
+    function parsePageRange(input, total) {
+      const set = new Set();
+      input.split(',').forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        if (p.includes('-')) {
+          const [start, end] = p.split('-').map(n => parseInt

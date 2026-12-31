@@ -6,7 +6,7 @@
   <title>Book Cover Maker — Royal Web Tools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
@@ -27,7 +27,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', 'Noto Sans Malayalam', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -35,7 +35,6 @@
       flex-direction: column;
     }
 
-    /* Top Navigation */
     .navbar {
       background: linear-gradient(90deg, var(--navy) 0%, #162238 100%);
       color: #fff;
@@ -86,10 +85,9 @@
       border: 1px solid rgba(212,175,55,0.4);
     }
 
-    /* Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 390px 1fr;
       gap: 24px;
       max-width: 1480px;
       width: 100%;
@@ -126,7 +124,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* Upload Slots */
     .upload-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -141,7 +138,6 @@
       cursor: pointer;
       background: #f8fafc;
       transition: border-color 0.2s, background 0.2s;
-      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -151,7 +147,6 @@
 
     .upload-slot:hover { border-color: var(--gold); background: #fffdf5; }
     .upload-slot.has-image { border-style: solid; border-color: var(--success); background: #ecfdf5; }
-
     .upload-slot input[type="file"] { display: none; }
     .upload-slot .slot-label { font-size: 0.76rem; font-weight: 600; color: var(--navy); margin-top: 4px; }
     .upload-slot .slot-sub { font-size: 0.68rem; color: var(--muted); }
@@ -164,7 +159,17 @@
       display: none;
     }
 
-    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .spine-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .field-group:last-child { margin-bottom: 0; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -203,7 +208,6 @@
       cursor: pointer;
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -219,19 +223,16 @@
       font-family: inherit;
     }
 
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--navy); color: var(--gold-light); border: 1px solid rgba(212,175,55,0.4); }
-    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-primary:hover { background: #1e293b; }
     .btn-gold { background: var(--gold); color: var(--navy); }
-    .btn-gold:hover:not(:disabled) { background: #c49f2e; }
+    .btn-gold:hover { background: #c49f2e; }
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
-    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-outline:hover { background: #f1f5f9; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
-    .btn-stack { display: flex; flex-direction: column; gap: 8px; }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Preview Panel */
     .preview-panel {
       display: flex;
       flex-direction: column;
@@ -285,7 +286,15 @@
       text-align: center;
     }
     .status-msg.ok { color: #047857; font-weight: 600; }
-    .status-msg.err { color: var(--danger); font-weight: 600; }
+
+    .local-note {
+      font-size: 0.78rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
 
     @media (max-width: 960px) {
       .workspace { grid-template-columns: 1fr; }
@@ -305,7 +314,6 @@
   </nav>
 
   <main class="workspace">
-    <!-- Left Controls -->
     <aside class="panel controls-panel">
 
       <!-- 1. Upload Images -->
@@ -322,7 +330,7 @@
             <input type="file" id="input-spine" accept="image/*" />
             <img class="thumb" id="thumb-spine" alt="Spine" />
             <span class="slot-label">Spine</span>
-            <span class="slot-sub">Center</span>
+            <span class="slot-sub">Optional</span>
           </label>
           <label class="upload-slot" id="slot-front">
             <input type="file" id="input-front" accept="image/*" />
@@ -337,9 +345,38 @@
         </div>
       </div>
 
-      <!-- 2. Dimensions -->
+      <!-- 2. Built-in Spine Generator -->
       <div>
-        <div class="section-title">2. Book Size & Spine</div>
+        <div class="section-title">2. Auto-Generate Spine (No Image Needed)</div>
+        <div class="spine-box">
+          <div class="field-group">
+            <label for="spine-title">Spine Title</label>
+            <input type="text" id="spine-title" placeholder="e.g. Book Title (English or Malayalam)" />
+          </div>
+          <div class="field-group">
+            <label for="spine-author">Author Name</label>
+            <input type="text" id="spine-author" placeholder="e.g. Author Name" />
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="spine-bg">Spine Color</label>
+              <input type="color" id="spine-bg" value="#1e293b" />
+            </div>
+            <div class="field-group">
+              <label for="spine-text-color">Text Color</label>
+              <input type="color" id="spine-text-color" value="#ffffff" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-match-front">🎨 Match Front Color</button>
+            <button class="btn btn-gold btn-sm" id="btn-generate-spine">✨ Create Spine</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Dimensions -->
+      <div>
+        <div class="section-title">3. Book Size & Spine Width</div>
         <div class="field-group">
           <label for="preset-size">Trim Size Preset</label>
           <select id="preset-size">
@@ -373,9 +410,9 @@
         </div>
       </div>
 
-      <!-- 3. Fit & Styling -->
+      <!-- 4. Fit & Styling -->
       <div>
-        <div class="section-title">3. Fit & Appearance</div>
+        <div class="section-title">4. Fit & Guides</div>
         <div class="field-row">
           <div class="field-group">
             <label for="fit-mode">Image Fit</label>
@@ -396,26 +433,25 @@
         </label>
       </div>
 
-      <!-- 4. Export & Cloud Save -->
+      <!-- 5. Export Locally -->
       <div>
-        <div class="section-title">4. Export & Save</div>
+        <div class="section-title">5. Download (Local Only)</div>
         <div class="field-group">
-          <label for="book-title">Project / Book Title</label>
-          <input type="text" id="book-title" placeholder="e.g. My Novel Cover" />
+          <label for="book-title">File Name</label>
+          <input type="text" id="book-title" placeholder="e.g. my-book-cover" />
         </div>
-        <div class="btn-stack">
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-dl-png">⬇ Download PNG</button>
-            <button class="btn btn-primary" id="btn-dl-pdf">⬇ Download PDF</button>
-          </div>
-          <button class="btn btn-gold" id="btn-cloud-save">☁ Save to Firebase Cloud</button>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-dl-png">⬇ Download PNG</button>
+          <button class="btn btn-primary" id="btn-dl-pdf">⬇ Download PDF</button>
+        </div>
+        <div class="local-note" style="margin-top: 10px;">
+          Files stay in your browser—nothing is uploaded to Firebase Storage.
         </div>
         <div class="status-msg" id="status-msg"></div>
       </div>
 
     </aside>
 
-    <!-- Right Live Preview -->
     <section class="panel preview-panel">
       <div class="preview-toolbar">
         <strong>Live Full-Wrap Preview</strong>
@@ -427,11 +463,16 @@
     </section>
   </main>
 
-  <script type="module">
+  <script>
     const DPI = 300;
     const state = {
       back: null,
       spine: null,
+      useGeneratedSpine: false,
+      spineTitle: '',
+      spineAuthor: '',
+      spineBg: '#1e293b',
+      spineTextColor: '#ffffff',
       front: null,
       coverW: 5.5,
       coverH: 8.5,
@@ -443,7 +484,6 @@
     };
 
     const canvas = document.getElementById('preview-canvas');
-    const ctx = canvas.getContext('2d');
     const statusMsg = document.getElementById('status-msg');
 
     function setStatus(text, type = '') {
@@ -471,9 +511,7 @@
       targetCtx.rect(x, y, w, h);
       targetCtx.clip();
 
-      const cx = x + w / 2;
-      const cy = y + h / 2;
-      targetCtx.translate(cx, cy);
+      targetCtx.translate(x + w / 2, y + h / 2);
       targetCtx.rotate((rotationDeg * Math.PI) / 180);
 
       const drawBoxW = rotationDeg % 180 === 0 ? w : h;
@@ -497,6 +535,29 @@
       targetCtx.restore();
     }
 
+    function drawGeneratedSpine(targetCtx, x, y, w, h) {
+      targetCtx.save();
+      targetCtx.fillStyle = state.spineBg;
+      targetCtx.fillRect(x, y, w, h);
+
+      const title = state.spineTitle.trim();
+      const author = state.spineAuthor.trim();
+      const combined = [title, author].filter(Boolean).join('   |   ');
+
+      if (combined) {
+        targetCtx.translate(x + w / 2, y + h / 2);
+        targetCtx.rotate(Math.PI / 2); // Top-to-bottom standard spine reading
+
+        const fontSize = Math.max(18, Math.round(w * 0.42));
+        targetCtx.font = `700 ${fontSize}px "Noto Sans Malayalam", "Inter", sans-serif`;
+        targetCtx.fillStyle = state.spineTextColor;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(combined, 0, 0, h * 0.88);
+      }
+      targetCtx.restore();
+    }
+
     function renderToCanvas(targetCanvas, includeGuides) {
       const totalW = state.coverW * 2 + state.spineW;
       const totalH = state.coverH;
@@ -512,7 +573,6 @@
       const frontPx = targetCanvas.width - backPx - spinePx;
       const hPx = targetCanvas.height;
 
-      // Placeholder labels if image missing
       function drawPlaceholder(label, x, w) {
         tctx.save();
         tctx.fillStyle = '#f1f5f9';
@@ -528,13 +588,17 @@
       if (state.back) drawImageFitted(tctx, state.back, 0, 0, backPx, hPx, state.fit);
       else drawPlaceholder('BACK COVER', 0, backPx);
 
-      if (state.spine) drawImageFitted(tctx, state.spine, backPx, 0, spinePx, hPx, state.fit, state.spineRot);
-      else drawPlaceholder('SPINE', backPx, spinePx);
+      if (state.useGeneratedSpine) {
+        drawGeneratedSpine(tctx, backPx, 0, spinePx, hPx);
+      } else if (state.spine) {
+        drawImageFitted(tctx, state.spine, backPx, 0, spinePx, hPx, state.fit, state.spineRot);
+      } else {
+        drawPlaceholder('SPINE', backPx, spinePx);
+      }
 
       if (state.front) drawImageFitted(tctx, state.front, backPx + spinePx, 0, frontPx, hPx, state.fit);
       else drawPlaceholder('FRONT COVER', backPx + spinePx, frontPx);
 
-      // Fold/crease guides (preview only)
       if (includeGuides) {
         tctx.save();
         tctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
@@ -558,6 +622,10 @@
       renderToCanvas(canvas, state.showGuides);
     }
 
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
     function bindUpload(side) {
       const input = document.getElementById(`input-${side}`);
       const slot = document.getElementById(`slot-${side}`);
@@ -567,6 +635,7 @@
         if (!file) return;
         const { img, src } = await loadImage(file);
         state[side] = img;
+        if (side === 'spine') state.useGeneratedSpine = false;
         thumb.src = src;
         thumb.style.display = 'block';
         slot.classList.add('has-image');
@@ -575,6 +644,52 @@
     }
 
     ['back', 'spine', 'front'].forEach(bindUpload);
+
+    document.getElementById('btn-match-front').addEventListener('click', () => {
+      if (!state.front) {
+        setStatus('Upload a Front Cover first to match its color.', '');
+        return;
+      }
+      const sample = document.createElement('canvas');
+      sample.width = 16;
+      sample.height = 16;
+      const sctx = sample.getContext('2d');
+      sctx.drawImage(state.front, 0, 0, 16, 16);
+      const [r, g, b] = sctx.getImageData(2, 2, 1, 1).data;
+      const hex = rgbToHex(r, g, b);
+      state.spineBg = hex;
+      document.getElementById('spine-bg').value = hex;
+
+      // Auto-pick dark or light text for readability
+      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+      const textColor = brightness > 140 ? '#0f172a' : '#ffffff';
+      state.spineTextColor = textColor;
+      document.getElementById('spine-text-color').value = textColor;
+
+      state.useGeneratedSpine = true;
+      updatePreview();
+      setStatus('Matched spine color from Front Cover!', 'ok');
+    });
+
+    document.getElementById('btn-generate-spine').addEventListener('click', () => {
+      state.spineTitle = document.getElementById('spine-title').value;
+      state.spineAuthor = document.getElementById('spine-author').value;
+      state.spineBg = document.getElementById('spine-bg').value;
+      state.spineTextColor = document.getElementById('spine-text-color').value;
+      state.useGeneratedSpine = true;
+      updatePreview();
+      setStatus('Generated spine applied!', 'ok');
+    });
+
+    ['spine-title', 'spine-author', 'spine-bg', 'spine-text-color'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.spineTitle = document.getElementById('spine-title').value;
+        state.spineAuthor = document.getElementById('spine-author').value;
+        state.spineBg = document.getElementById('spine-bg').value;
+        state.spineTextColor = document.getElementById('spine-text-color').value;
+        if (state.useGeneratedSpine) updatePreview();
+      });
+    });
 
     document.getElementById('btn-swap').addEventListener('click', () => {
       const tmpImg = state.back;
@@ -689,47 +804,6 @@
       setStatus('Print-ready PDF downloaded!', 'ok');
     });
 
-    document.getElementById('btn-cloud-save').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-cloud-save');
-      btn.disabled = true;
-      setStatus('Saving to Firebase Cloud...');
-      try {
-        const { db, storage } = await import('./js/firebase-config.js');
-        const { ref, uploadBytes, getDownloadURL } = await import(
-          'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js'
-        );
-        const { collection, addDoc, serverTimestamp } = await import(
-          'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
-        );
-
-        const clean = getCleanCanvas();
-        const blob = await new Promise((res) => clean.toBlob(res, 'image/png'));
-        const fileName = `${Date.now()}-${getFilename()}.png`;
-        const storageRef = ref(storage, `book-covers/${fileName}`);
-
-        await uploadBytes(storageRef, blob);
-        const downloadURL = await getDownloadURL(storageRef);
-
-        await addDoc(collection(db, 'book_covers'), {
-          title: document.getElementById('book-title').value.trim() || 'Untitled Cover',
-          coverWidthIn: state.coverW,
-          coverHeightIn: state.coverH,
-          spineWidthIn: state.spineW,
-          imageUrl: downloadURL,
-          storagePath: `book-covers/${fileName}`,
-          createdAt: serverTimestamp()
-        });
-
-        setStatus('Saved to Firebase Cloud!', 'ok');
-      } catch (err) {
-        console.error(err);
-        setStatus(`Save failed: ${err.message}`, 'err');
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // Initial blank preview
     updatePreview();
   </script>
 </body>

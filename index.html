@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Web Tools — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --gold: #d4af37;
+      --gold-light: #f3e09c;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      background: linear-gradient(90deg, var(--navy) 0%, #162238 100%);
+      color: #ffffff;
+      padding: 0 28px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-links a.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    /* Main Content */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1d2d4a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      margin-bottom: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .hero-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.9rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-text p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 600px;
+      line-height: 1.55;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .search-box {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 240px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--gold);
+    }
+
+    /* Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07);
+      border-color: rgba(212, 175, 55, 0.65);
+    }
+
+    .tool-card.coming-soon {
+      background: #f8fafc;
+      border-style: dashed;
+      opacity: 0.85;
+    }
+
+    .tool-card.coming-soon:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
+
+    .tool-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(15, 23, 42, 0.08));
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      margin-bottom: 16px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .tool-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
+
+    .tool-badge.soon {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .tool-card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .tool-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+
+    .btn-disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .navbar {
+        padding: 0 16px;
+        height: auto;
+        min-height: 62px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .hero {
+        padding: 26px 20px;
+      }
+
+      .hero-text h1 {
+        font-size: 1.5rem;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+      </svg>
+      ROYAL WEB TOOLS
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Dashboard</a></li>
+      <li><a href="book-cover.html">Book Cover Maker</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Welcome to Royal Web Tools</h1>
+        <p>Your personal suite of modular web utilities—hosted on Netlify and powered by Firebase Cloud Storage. Add new tools anytime by dropping a page into the repository.</p>
+      </div>
+      <div class="status-pill" id="firebase-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Checking Firebase...</span>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>Available Tools</h2>
+      <input
+        type="search"
+        id="tool-search"
+        class="search-box"
+        placeholder="Search tools..."
+        aria-label="Search tools"
+      />
+    </div>
+
+    <!-- Tool Cards Grid: Duplicate a <article class="tool-card"> block to add a new tool -->
+    <section class="tools-grid" id="tools-grid">
+
+      <!-- Tool 1: Book Cover Maker -->
+      <article class="tool-card" data-title="book cover maker stitcher spine front back wrap">
+        <div>
+          <div class="tool-icon">📘</div>
+          <span class="tool-badge">Live</span>
+          <h3>Book Cover Maker</h3>
+          <p>Upload Back, Spine, and Front cover images to resize, align with fold guides, and stitch a print-ready full-wrap book cover with high-res PNG/PDF export.</p>
+        </div>
+        <a href="book-cover.html" class="btn btn-primary">Open Tool &rarr;</a>
+      </article>
+
+      <!-- Placeholder: Add Next Tool Here -->
+      <article class="tool-card coming-soon" data-title="ai spine generator matching cover">
+        <div>
+          <div class="tool-icon">✨</div>
+          <span class="tool-badge soon">Planned</span>
+          <h3>AI Spine Generator</h3>
+          <p>Automatically generate a matching vertical book spine texture and rotated title/author layout directly from your front cover artwork.</p>
+        </div>
+        <button class="btn btn-disabled" disabled>Coming Soon</button>
+      </article>
+
+      <!-- Placeholder: Future Utility Slot -->
+      <article class="tool-card coming-soon" data-title="new tool slot upgrade">
+        <div>
+          <div class="tool-icon">➕</div>
+          <span class="tool-badge soon">Upgrade Slot</span>
+          <h3>Add New Tool</h3>
+          <p>Ready for your next idea. Create a new HTML file in GitHub and duplicate one card block in <code>index.html</code> to link it here.</p>
+        </div>
+        <button class="btn btn-disabled" disabled>Slot Available</button>
+      </article>
+
+    </section>
+  </main>
+
+  <footer>
+    Royal Web Tools &bull; Hosted on Netlify &bull; Cloud storage powered by Firebase
+  </footer>
+
+  <!-- Live Tool Filter + Optional Firebase Status Check -->
+  <script type="module">
+    // Client-side search filter
+    const searchInput = document.getElementById('tool-search');
+    const cards = document.querySelectorAll('#tools-grid .tool-card');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        const haystack = (card.dataset.title || '') + ' ' + card.innerText.toLowerCase();
+        card.style.display = haystack.includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    // Verify shared js/firebase-config.js connection
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+
+    try {
+      const { app } = await import('./js/firebase-config.js');
+      if (app && app.options && app.options.projectId) {
+        statusDot.classList.add('online');
+        statusText.textContent = `Firebase Connected (${app.options.projectId})`;
+      } else {
+        statusText.textContent = 'Firebase Loaded';
+      }
+    } catch (err) {
+      statusText.textContent = 'Add js/firebase-config.js to connect cloud';
+    }
+  </script>
+</body>
+</html>
